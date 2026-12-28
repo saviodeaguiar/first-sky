@@ -253,7 +253,9 @@ ESTADOS = '''|Aguascalientes|Baja California|Baja California Sur|Campeche|Chiapa
 Michoacán|Morelos|Nayarit|Nuevo León|Oaxaca|Puebla|Querétaro|Quintana Roo|San Luis Potosí|Sinaloa|Sonora|Tabasco|Tamaulipas|Tlaxcala|Veracruz|Yucatán|Zacatecas'''.replace('\n', '').split('|')
 INEGI = {('Monterrey', 19): (25.6646972, -100.3108917), ('Guadalajara', 14): (20.6763889, -103.3422222), ('Puebla', 21): (19.0439897, -98.1974947),
          ('Mérida', 31): (20.9671842, -89.6243650), ('Tijuana', 2): (32.5324608, -117.0189133), ('Aguascalientes', 1): (21.8798228, -102.2960467)}
-HISPANOS = 'ES AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI CU DO PR US'.split()
+# países donde se habla alguno de los idiomas del cartel
+CERCANOS = '''ES AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI CU DO PR AD US GB IE CA AU NZ ZA JM MT
+FR BE CH LU MC PT BR IT SM DE AT LI'''.split()
 EN_ESPANOL = {
     'London': 'Londres', 'New York City': 'Nueva York', 'Tokyo': 'Tokio', 'Beijing': 'Pekín', 'Moscow': 'Moscú', 'Berlin': 'Berlín', 'Rome': 'Roma', 'Milan': 'Milán',
     'Munich': 'Múnich', 'Vienna': 'Viena', 'Geneva': 'Ginebra', 'Lisbon': 'Lisboa', 'Seoul': 'Seúl', 'Athens': 'Atenas', 'Cairo': 'El Cairo', 'Brussels': 'Bruselas',
@@ -274,12 +276,12 @@ COMUN = {
 
 
 def ciudades():
-    """Todo México desde 500 habitantes, los demás países de habla hispana y Estados Unidos desde 15,000, y el resto del mundo desde 60,000."""
+    """Todo México desde 500 habitantes, los países donde se habla alguno de los idiomas del cartel desde 15,000 y el resto del mundo desde 60,000."""
     R = []
     for c in geonamescache.GeonamesCache(min_city_population=500).get_cities().values():
         pais, hab, n = c['countrycode'], c['population'], c['name']
         mx = pais == 'MX'
-        if not ((mx and hab >= 500) or (pais in HISPANOS and hab >= 15000) or hab >= 60000):
+        if not ((mx and hab >= 500) or (pais in CERCANOS and hab >= 15000) or hab >= 60000):
             continue
         region = ESTADOS[int(c['admin1code'])] if mx else c['admin1code'] if pais == 'US' else ''
         lat, lon, otros = c['latitude'], c['longitude'], []
@@ -294,7 +296,9 @@ def ciudades():
             n = 'Ciudad de México'
         if mx and hab > 300000:
             lat, lon = INEGI.get((n, int(c['admin1code'])), (lat, lon))
-        R.append([EN_ESPANOL.get(n, n) if hab > 200000 else n, region, pais, round(lat, 4), round(lon, 4), c['timezone'], hab, '|'.join(otros)])
+        if hab > 200000 and not (n == 'London' and pais == 'CA'):
+            n = EN_ESPANOL.get(n, n)
+        R.append([n, region, pais, round(lat, 4), round(lon, 4), c['timezone'], hab, '|'.join(otros)])
     R.sort(key=lambda r: -r[6])
     zonas, vistas, sale = sorted({r[5] for r in R}), set(), []
     for r in R:

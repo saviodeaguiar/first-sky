@@ -691,7 +691,40 @@
     d.paleta = j && typeof j.paleta === 'string' ? j.paleta : d.paleta;
     return copia(d);
   }
-  const Disenos = { PALETAS, BASE, INICIO, DISENOS, ESTILO, aplicar, completar, nuevo: () => copia(INICIO) };
+
+  // lo que trae escrito un cartel nuevo, según el idioma del editor. En español es lo que dice INICIO.
+  const EJEMPLO = {
+    en: {
+      textos: {
+        titulo: 'Your first sky',
+        frase: 'This is how it all shone up there the night you arrived.',
+        signo: 'star sign'
+      },
+      dos: { pie1: 'The night you arrived', pie2: 'The night I arrived' },
+      cancion: { titulo: 'Our song' },
+      idioma: 'en',
+      nombresC: 'la'
+    }
+  };
+  function nuevo(idioma) {
+    const n = copia(INICIO);
+    for (const [k, v] of Object.entries(EJEMPLO[idioma] || {})) n[k] = typeof v === 'object' ? { ...n[k], ...v } : v;
+    return n;
+  }
+  // el cartel de ejemplo cambia de idioma junto con el editor. Si la persona ya escribió su título o su frase, se queda como está
+  function traducir(d, a) {
+    const antes = nuevo(a === 'en' ? 'es' : 'en'),
+      ahora = nuevo(a),
+      n = copia(d),
+      cambia = (q, x, y, claves) => {
+        for (const k of claves) if (q[k] === x[k]) q[k] = y[k];
+      };
+    if (d.textos.titulo !== antes.textos.titulo || d.textos.frase !== antes.textos.frase) return d;
+    for (const g of ['textos', 'dos', 'cancion']) cambia(n[g], antes[g], ahora[g], Object.keys(EJEMPLO.en[g]));
+    cambia(n, antes, ahora, d.cultura === 'iau' ? ['idioma', 'nombresC'] : ['idioma']);
+    return n;
+  }
+  const Disenos = { PALETAS, BASE, INICIO, DISENOS, ESTILO, aplicar, completar, nuevo, traducir };
   raiz.Disenos = Disenos;
   if (typeof module === 'object' && module.exports) module.exports = Disenos;
 })(typeof self !== 'undefined' ? self : globalThis);

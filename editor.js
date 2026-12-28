@@ -29,31 +29,20 @@
         return x;
       }
     };
-  let lengua =
-      leeLocal('idioma', web || (navigator.languages || []).some(l => /^es/i.test(l)) ? 'es' : 'en') === 'en' ? 'en' : 'es',
-    EN = {}; // fuera de Claude arranca en el idioma del navegador
+  let lengua = Idioma.delEditor(
+      new URLSearchParams(location.search).get('lang'), // ?lang=en o ?lang=es
+      leeLocal('idioma', ''),
+      web ? ['es'] : navigator.languages || [navigator.language]
+    ),
+    EN = {};
   const T = (s, ...v) => {
       if (lengua === 'en' && !(s in EN)) window.sinTraducir?.add(s);
       return v.reduce((t, x, i) => t.replaceAll('{' + i + '}', x), lengua === 'en' ? (EN[s] ?? s) : s);
     },
     local = () => (lengua === 'en' ? 'en-US' : 'es-MX'),
-    num = n => n.toLocaleString(local());
-  const nuevoDiseno = () => {
-    const n = Disenos.nuevo();
-    if (lengua === 'en') {
-      Object.assign(n.textos, {
-        titulo: 'Your first sky',
-        frase: 'This is how it all shone up there the night you arrived.',
-        signo: 'star sign'
-      });
-      Object.assign(n.dos, { pie1: 'The night you arrived', pie2: 'The night I arrived' });
-      n.cancion.titulo = 'Our song';
-      n.idioma = 'en';
-      n.nombresC = 'la';
-    }
-    return n;
-  };
-  let d = nuevoDiseno(),
+    num = n => n.toLocaleString(local()),
+    ciudadYRegion = l => [Idioma.ciudad(l, lengua), Idioma.region(l)].filter(Boolean).join(', ');
+  let d = Disenos.nuevo(lengua),
     D = {},
     comp = null,
     cielos = [],
@@ -308,6 +297,13 @@
     );
     $('tabs').setAttribute('aria-label', T('Qué quieres cambiar'));
     $('ir-imprimir').textContent = T('Imprimir');
+    // el botón de idioma habla en el otro, para quien no entiende este
+    const [clave, corto, largo, dice] =
+      lengua === 'es' ? ['en', 'EN', 'English', 'View in English'] : ['es', 'ES', 'Español', 'Ver en español'];
+    $('lengua').innerHTML = `<span>${corto}</span><span>${largo}</span>`;
+    $('lengua').lang = clave;
+    $('lengua').title = dice;
+    $('lengua').setAttribute('aria-label', dice);
     for (const [i, t] of [
       ['deshacer', 'Deshacer'],
       ['rehacer', 'Rehacer'],
@@ -343,7 +339,6 @@
     ).join('');
     hechos.clear();
     for (const r of todos('[name=modo]')) r.checked = r.value === U.modo;
-    for (const r of todos('[name=idioma-ui]')) r.checked = r.value === lengua;
     if (ciudades) ponZonas();
     conecta();
     sincroniza();
@@ -364,7 +359,7 @@
       const n = s.dataset.n,
         l = (n === '2' ? d.dos : d).lugar,
         z = $('zona' + n);
-      if (document.activeElement !== $('ciudad' + n)) $('ciudad' + n).value = [l.nombre, l.region].filter(Boolean).join(', ');
+      if (document.activeElement !== $('ciudad' + n)) $('ciudad' + n).value = ciudadYRegion(l);
       $('lat' + n).value = l.lat;
       $('lon' + n).value = l.lon;
       if (z.options.length) z.value = l.zona;
@@ -1348,13 +1343,7 @@
     zonas = [],
     op = [],
     act = -1;
-  const llano = s =>
-      s
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase(),
-    limpia = s => llano(s.trim()).replace(/,/g, ' ').replace(/\s+/g, ' '),
-    blanco = n => (n === '2' ? d.dos : d);
+  const blanco = n => (n === '2' ? d.dos : d);
   const ponZonas = () => {
     for (const z of todos('.zona')) {
       if (!z.options.length) z.innerHTML = zonas.map(x => `<option>${esc(x)}</option>`).join('');
@@ -1365,59 +1354,26 @@
     soloUna('ciudades', async () => {
       const [t, z] = await Promise.all([trae('datos/ciudades.csv').then(r => r.text()), J('datos/zonas.json')]);
       zonas = z;
-      ciudades = t
-        .trim()
-        .split('\n')
-        .slice(1)
-        .map(l => {
-          const c = l.includes('"')
-            ? l.match(/("([^"]*)"|[^,]*)(,|$)/g).map(x => x.replace(/,$/, '').replace(/^"|"$/g, ''))
-            : l.split(',');
-          return {
-            n: c[0],
-            r: c[1],
-            p: c[2],
-            la: +c[3],
-            lo: +c[4],
-            z: +c[5],
-            h: +c[6],
-            b: llano(c[0] + ' ' + c[1] + ' ' + (c[7] || '').replace(/\|/g, ' '))
-          };
-        });
+      ciudades = Ciudades.leer(t, z);
       ponZonas();
     }).catch(() => avisa(T('No pude cargar la lista de ciudades. Escribe las coordenadas.')));
-  const pais = c => {
-      try {
-        return new Intl.DisplayNames([lengua], { type: 'region' }).of(c);
-      } catch (e) {
-        return c;
-      }
-    },
-    cierra = n => {
-      $('sug' + n).hidden = true;
-      $('ciudad' + n).setAttribute('aria-expanded', 'false');
-    };
+  const cierra = n => {
+    $('sug' + n).hidden = true;
+    $('ciudad' + n).setAttribute('aria-expanded', 'false');
+  };
   async function busca(n) {
     const i0 = $('ciudad' + n),
-      q = limpia(i0.value);
+      q = i0.value;
     await traeCiudades();
-    if (!ciudades || q !== limpia(i0.value)) return;
-    if (q.length < 2) return cierra(n);
-    const r = [[], [], [], []];
-    for (const c of ciudades) {
-      const i = c.b.indexOf(q);
-      if (i < 0) continue;
-      const k = i === 0 ? (c.p === 'MX' ? 0 : 1) : c.b[i - 1] === ' ' ? (c.p === 'MX' ? 2 : 3) : -1;
-      if (k >= 0 && r[k].length < 8) r[k].push(c);
-    }
-    const ex = r[1].filter(c => c.h > 9e5);
-    op = [...r[0].slice(0, ex.length ? 5 : 8), ...ex, ...r[1].filter(c => c.h <= 9e5), ...r[2], ...r[3]].slice(0, 8);
+    if (!ciudades || q !== i0.value) return;
+    if (q.trim().length < 2) return cierra(n);
+    op = Ciudades.buscar(ciudades, q, lengua);
     act = op.length ? 0 : -1;
     $('sug' + n).innerHTML = op.length
       ? op
           .map(
             (c, i) =>
-              `<li role="option" id="s${n}-${i}" aria-selected="${i === act}"><span>${esc(c.n)}${c.r && c.r !== c.n ? ', ' + esc(c.r) : ''}</span><small>${c.p === 'MX' ? T('{0} hab.', num(c.h)) : esc(pais(c.p))}</small></li>`
+              `<li role="option" id="s${n}-${i}" aria-selected="${i === act}"><span>${esc(ciudadYRegion(c))}</span><small>${c.pais === 'MX' && lengua === 'es' ? T('{0} hab.', num(c.hab)) : esc(Idioma.pais(c.pais, lengua))}</small></li>`
           )
           .join('')
       : `<li>${T('No la encuentro. Prueba con una ciudad cercana o usa coordenadas.')}</li>`;
@@ -1425,7 +1381,8 @@
     i0.setAttribute('aria-expanded', 'true');
   }
   const ponLugar = (n, c) => {
-    blanco(n).lugar = { nombre: c.n, region: c.r, pais: c.p, lat: c.la, lon: c.lo, zona: zonas[c.z] };
+    const { nombre, region, pais, lat, lon, zona } = c;
+    blanco(n).lugar = { nombre, region, pais, lat, lon, zona };
     if (n === '1') d.ejemplo = false;
     cierra(n);
     sincroniza();
@@ -1445,12 +1402,12 @@
       let m = [1e9];
       const k = Math.cos((la * Math.PI) / 180);
       for (const c of ciudades) {
-        const q = (c.la - la) ** 2 + ((c.lo - lo) * k) ** 2;
+        const q = (c.lat - la) ** 2 + ((c.lon - lo) * k) ** 2;
         if (q < m[0]) m = [q, c];
       }
-      const c = m[1];
-      l.zona = zonas[c.z];
-      if (lejos) Object.assign(l, { nombre: c.n, region: c.r, pais: c.p });
+      const { nombre, region, pais, zona } = m[1];
+      l.zona = zona;
+      if (lejos) Object.assign(l, { nombre, region, pais });
     }
     Object.assign(l, p);
     if (n === '1') d.ejemplo = false;
@@ -2125,7 +2082,7 @@
       ocupa(b, T('Creando PDF'), async () => {
         if (
           await baja(
-            T('Planisferio') + ' ' + d.lugar.nombre.replace(/[^\p{L}\p{N} ]/gu, '') + '.pdf',
+            T('Planisferio') + ' ' + Idioma.ciudad(d.lugar, lengua).replace(/[^\p{L}\p{N} ]/gu, '') + '.pdf',
             await Salida.aPDF(planis(), { titulo: T('Planisferio') })
           )
         )
@@ -2196,7 +2153,7 @@
     'copia-codigo': async () => copiaTexto(await codigo(), T('Código copiado.')),
     'copia-enlace': async () =>
       copiaTexto(
-        location.href.split('#')[0] + '#' + (await codigo()),
+        location.origin + location.pathname + '#' + (await codigo()), // sin ?lang: abre en el idioma de quien lo reciba
         T('Enlace copiado. Lleva la fecha, el lugar y los textos.')
       ),
     lugares: () => {
@@ -2205,7 +2162,7 @@
       cambia();
     },
     nuevo: () => {
-      todoNuevo(nuevoDiseno(), T('Empezaste de cero. Puedes deshacer.'));
+      todoNuevo(Disenos.nuevo(lengua), T('Empezaste de cero. Puedes deshacer.'));
     }
   };
   const mag = v => {
@@ -2414,16 +2371,6 @@
         if (comp) informa(d.cancion.url.trim() ? enlace(d.cancion.url) : '');
       });
     for (const r of todos('[name=cuando]')) r.addEventListener('change', () => otra?.pinta());
-    for (const r of todos('[name=idioma-ui]'))
-      r.addEventListener('change', async () => {
-        lengua = r.value;
-        guardaLocal('idioma', JSON.stringify(lengua));
-        await traduccion();
-        construye();
-        botonesFoto();
-        abre('guardar');
-        pide();
-      });
   }
   const traduccion = async () => {
     if (lengua === 'en' && !Object.keys(EN).length)
@@ -2433,6 +2380,32 @@
         lengua = 'es';
       }
   };
+  $('lengua').addEventListener('click', async () => {
+    if (listo) anota();
+    lengua = lengua === 'es' ? 'en' : 'es';
+    guardaLocal('idioma', JSON.stringify(lengua));
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) {
+      u.searchParams.set('lang', lengua);
+      history.replaceState(null, '', u);
+    }
+    await traduccion();
+    // también lo que se puede deshacer, para que el ejemplo no regrese en el otro idioma
+    hist = hist.map(j => JSON.stringify(Disenos.traducir(JSON.parse(j), lengua)));
+    if (hist.length) guardaLocal('borrador', hist[hp]);
+    d = Disenos.traducir(d, lengua);
+    elige(null);
+    $('dato').hidden = true;
+    // la persona se queda en el mismo punto del mismo panel
+    const abiertos = todos('#panel details').map(e => e.open),
+      y = $('panel').scrollTop;
+    construye();
+    botonesFoto();
+    abre(tab);
+    todos('#panel details').forEach((e, i) => (e.open = abiertos[i]));
+    $('panel').scrollTop = y;
+    pide();
+  });
 
   /* ---------- arranque ---------- */
   async function conAvance(u, total) {
@@ -2468,6 +2441,7 @@
       } catch (e) {}
     if (!b) b = leeLocal('borrador', null);
     if (b) d = repara(b);
+    if (d.ejemplo && !de) d = Disenos.traducir(d, lengua);
     if (h?.tab && TABS.some(t => t[0] === h.tab)) tab = h.tab;
     construye();
     abre(tab);

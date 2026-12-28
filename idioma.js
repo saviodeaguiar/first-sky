@@ -352,19 +352,143 @@
       };
     return [g(lat, r[0], r[8]), g(lon, r[4], r[12])];
   }
-  function lugar(l, idioma) {
-    let pais = '';
-    if (l.pais && !(l.pais === 'MX' && idioma === 'es')) {
-      try {
-        pais = new Intl.DisplayNames([idioma], { type: 'region' }).of(l.pais);
-      } catch (e) {
-        pais = l.pais;
-      }
-    }
-    return [l.nombre, l.region && l.region !== l.nombre ? l.region : '', pais].filter(Boolean).join(', ');
-  }
 
-  const Idioma = { IDIOMAS: Object.keys(V), voz, lista, luz, creditos, romano, FECHAS, fecha, hora, coord, lugar };
+  /* Ciudades que en inglés y en español se llaman distinto, por país: inglés=español. Después van otros nombres con
+     los que se buscan, entre ellos el de datos/ciudades.csv. Están cotejados con Unicode CLDR y GeoNames. */
+  const CIUDADES = {
+    AE: 'Abu Dhabi=Abu Dabi|Dubai=Dubái',
+    AM: 'Yerevan=Ereván',
+    AT: 'Vienna=Viena=Wien|Salzburg=Salzburgo',
+    AU: 'Sydney=Sídney|Adelaide=Adelaida',
+    AZ: 'Baku=Bakú',
+    BD: 'Dhaka=Daca|Chattogram=Chattogram=Chittagong',
+    BE: 'Brussels=Bruselas=Bruxelles|Antwerp=Amberes=Antwerpen|Ghent=Gante=Gent|Bruges=Brujas=Brugge|Liège=Lieja|Leuven=Lovaina|Mechelen=Malinas',
+    BF: 'Ouagadougou=Uagadugú',
+    BG: 'Sofia=Sofía',
+    BR: 'Rio de Janeiro=Río de Janeiro|Brasília=Brasilia|Manaus=Manaos',
+    BT: 'Thimphu=Timbu',
+    BZ: 'Belize City=Ciudad de Belice',
+    CA: "Montreal=Montreal=Montréal|Quebec City=Quebec=Québec|St. John's=San Juan de Terranova",
+    CD: 'Kinshasa=Kinsasa',
+    CH: 'Zurich=Zúrich=Zürich|Geneva=Ginebra=Genève|Basel=Basilea|Bern=Berna|Lausanne=Lausana|Lucerne=Lucerna=Luzern',
+    CI: 'Abidjan=Abiyán',
+    CM: 'Douala=Duala|Yaoundé=Yaundé',
+    CN: 'Beijing=Pekín=Peking|Shanghai=Shanghái|Guangzhou=Cantón|Nanjing=Nankín',
+    CU: 'Havana=La Habana',
+    CZ: 'Prague=Praga=Praha',
+    DE: 'Berlin=Berlín|Munich=Múnich=München|Hamburg=Hamburgo|Cologne=Colonia=Köln|Frankfurt=Fráncfort=Frankfurt am Main|Nuremberg=Núremberg=Nürnberg|Dresden=Dresde|Hanover=Hannover|Aachen=Aquisgrán|Freiburg=Friburgo de Brisgovia|Mainz=Maguncia|Regensburg=Ratisbona|Trier=Tréveris|Göttingen=Gotinga',
+    DJ: 'Djibouti=Yibuti',
+    DK: 'Copenhagen=Copenhague=København|Aarhus=Aarhus=Århus',
+    DZ: 'Algiers=Argel|Oran=Orán',
+    EE: 'Tallinn=Tallin',
+    EG: 'Cairo=El Cairo|Alexandria=Alejandría|Giza=Guiza',
+    ES: 'Seville=Sevilla',
+    ET: 'Addis Ababa=Adís Abeba',
+    FR: 'Paris=París|Marseille=Marsella|Nice=Niza|Bordeaux=Burdeos|Strasbourg=Estrasburgo|Avignon=Aviñón|Perpignan=Perpiñán|Rouen=Ruan',
+    GB: 'London=Londres|Edinburgh=Edimburgo',
+    GE: 'Tbilisi=Tiflis',
+    GH: 'Accra=Acra',
+    GR: 'Athens=Atenas=Athina|Thessaloniki=Salónica=Thessaloníki|Piraeus=El Pireo|Patras=Patras=Pátra',
+    GT: 'Guatemala City=Ciudad de Guatemala',
+    HT: 'Port-au-Prince=Puerto Príncipe',
+    ID: 'Jakarta=Yakarta',
+    IE: 'Dublin=Dublín',
+    IL: 'Jerusalem=Jerusalén|Nazareth=Nazaret',
+    IN: 'New Delhi=Nueva Delhi|Mumbai=Bombay|Kolkata=Calcuta=Calcutta|Chennai=Chennai=Madras|Bengaluru=Bangalore|Varanasi=Benarés',
+    IQ: 'Baghdad=Bagdad|Basra=Basora=Basrah',
+    IR: 'Tehran=Teherán',
+    IS: 'Reykjavik=Reikiavik=Reykjavík',
+    IT: 'Rome=Roma|Milan=Milán=Milano|Naples=Nápoles=Napoli|Turin=Turín=Torino|Florence=Florencia=Firenze|Venice=Venecia=Venezia|Genoa=Génova|Bologna=Bolonia|Syracuse=Siracusa',
+    JO: 'Amman=Ammán',
+    JP: 'Tokyo=Tokio|Kyoto=Kioto',
+    KR: 'Seoul=Seúl',
+    LA: 'Vientiane=Vientián',
+    LT: 'Vilnius=Vilna',
+    LU: 'Luxembourg=Luxemburgo',
+    LY: 'Tripoli=Trípoli',
+    MA: 'Marrakesh=Marrakech|Tangier=Tánger|Fez=Fez=Fes',
+    MK: 'Skopje=Skopie',
+    MM: 'Yangon=Rangún=Rangoon',
+    MN: 'Ulaanbaatar=Ulán Bator=Ulan Bator',
+    MO: 'Macau=Macao',
+    MR: 'Nouakchott=Nuakchot',
+    MX: 'Mexico City=Ciudad de México=CDMX=Distrito Federal',
+    NL: 'Amsterdam=Ámsterdam|The Hague=La Haya=Den Haag|Rotterdam=Róterdam|Groningen=Groninga|Nijmegen=Nimega',
+    NP: 'Kathmandu=Katmandú',
+    OM: 'Muscat=Mascate',
+    PA: 'Panama City=Ciudad de Panamá',
+    PL: 'Warsaw=Varsovia=Warszawa|Krakow=Cracovia=Kraków|Wrocław=Breslavia',
+    PT: 'Lisbon=Lisboa|Porto=Oporto',
+    RO: 'Bucharest=Bucarest=București',
+    RS: 'Belgrade=Belgrado=Beograd',
+    RU: 'Moscow=Moscú=Moskva|Saint Petersburg=San Petersburgo=St. Petersburg|Kazan=Kazán|Yekaterinburg=Ekaterimburgo|Kaliningrad=Kaliningrado|Volgograd=Volgogrado',
+    SA: 'Riyadh=Riad|Mecca=La Meca=Makkah|Medina=Medina=Madinah',
+    SD: 'Khartoum=Jartum',
+    SE: 'Stockholm=Estocolmo|Gothenburg=Gotemburgo=Göteborg|Uppsala=Upsala',
+    SG: 'Singapore=Singapur',
+    SI: 'Ljubljana=Liubliana',
+    SO: 'Mogadishu=Mogadiscio',
+    SY: 'Damascus=Damasco|Aleppo=Alepo',
+    TD: "N'Djamena=Yamena",
+    TN: 'Tunis=Túnez',
+    TR: 'Istanbul=Estambul|Izmir=Esmirna=İzmir',
+    TW: 'Taipei=Taipéi',
+    UA: 'Kyiv=Kiev|Odesa=Odesa=Odessa|Lviv=Leópolis',
+    US: 'New York=Nueva York=New York City=NYC|Los Angeles=Los Ángeles|Philadelphia=Filadelfia|New Orleans=Nueva Orleans|Indianapolis=Indianápolis',
+    UZ: 'Tashkent=Taskent|Samarkand=Samarcanda',
+    VN: 'Ho Chi Minh City=Ciudad Ho Chi Minh=Saigon|Hanoi=Hanói',
+    YE: 'Aden=Adén',
+    ZA: 'Cape Town=Ciudad del Cabo|Johannesburg=Johannesburgo|Gqeberha=Gqeberha=Port Elizabeth'
+  };
+  for (const p in CIUDADES) CIUDADES[p] = CIUDADES[p].split('|').map(x => x.split('='));
+  const region = l => (l.region && l.region !== l.nombre ? l.region : '');
+  // todos los nombres de una ciudad: el inglés, el español y los demás con los que se busca
+  const nombres = l => {
+    if (l.pais === 'MX' && region(l)) return [l.nombre]; // en Chiapas hay otra Ciudad de México
+    return (CIUDADES[l.pais] || []).find(x => x.includes(l.nombre)) || [l.nombre];
+  };
+  function ciudad(l, idioma) {
+    const [en, es] = nombres(l);
+    return (idioma === 'en' ? en : idioma === 'es' && es) || l.nombre;
+  }
+  const paises = {};
+  function pais(clave, idioma) {
+    try {
+      return (paises[idioma] ??= new Intl.DisplayNames([idioma], { type: 'region' })).of(clave);
+    } catch (e) {
+      return clave;
+    }
+  }
+  // «Toluca, Estado de México» o «London, United Kingdom». El país no se escribe si es México y el cartel va en español
+  const lugar = (l, idioma) =>
+    [ciudad(l, idioma), region(l), l.pais && !(l.pais === 'MX' && idioma === 'es') ? pais(l.pais, idioma) : '']
+      .filter(Boolean)
+      .join(', ');
+
+  // el editor abre en el idioma que pide el enlace, en el que la persona eligió o en el primero de su navegador que tengamos
+  const EDITOR = ['es', 'en'],
+    delEditor = (enlace, elegido, navegador) =>
+      [enlace, elegido, ...navegador].map(i => String(i).slice(0, 2).toLowerCase()).find(i => EDITOR.includes(i)) || 'en';
+
+  const Idioma = {
+    IDIOMAS: Object.keys(V),
+    voz,
+    lista,
+    luz,
+    creditos,
+    romano,
+    FECHAS,
+    fecha,
+    hora,
+    coord,
+    CIUDADES,
+    nombres,
+    ciudad,
+    region,
+    pais,
+    lugar,
+    delEditor
+  };
   raiz.Idioma = Idioma;
   if (typeof module === 'object' && module.exports) module.exports = Idioma;
 })(typeof self !== 'undefined' ? self : globalThis);

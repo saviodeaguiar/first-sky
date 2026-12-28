@@ -1,7 +1,7 @@
 <p align="center"><img src="icono.svg" width="84" alt=""></p>
 <h1 align="center">Primer Cielo</h1>
 <p align="center">Editor gratuito de carteles con el cielo real de una fecha, una hora y un lugar.</p>
-<p align="center"><a href="https://enso12.github.io/first-sky/"><b>Abrir el editor</b></a> · <a href="CONTRIBUTING.es.md">Colaborar</a> · <a href="README.md">Read this in English</a></p>
+<p align="center"><a href="https://enso12.github.io/first-sky/?lang=es"><b>Abrir el editor</b></a> · <a href="CONTRIBUTING.es.md">Colaborar</a> · <a href="README.md">Read this in English</a></p>
 
 ![Diez carteles hechos con el editor](docs/es/portada.jpg)
 
@@ -11,7 +11,7 @@ Corre completo en tu navegador. No pide cuenta, no usa servidor, y tus fechas y 
 
 ## Cómo usarlo
 
-Abre **<https://enso12.github.io/first-sky/>** en tu celular o en tu computadora. No hay que instalar nada.
+Abre **[enso12.github.io/first-sky](https://enso12.github.io/first-sky/?lang=es)** en tu celular o en tu computadora. No hay que instalar nada.
 
 ### Correrlo en tu computadora
 
@@ -31,14 +31,14 @@ Si no usas Git, descarga el proyecto con el botón **Code > Download ZIP**. Abri
 
 ## Qué puedes hacer
 
-- **Poner el momento.** Fecha entre 1900 y 2100, hora local y lugar. Hay 31,410 ciudades y pueblos, 16,757 de ellos en México. También acepta coordenadas o un enlace de Google Maps. El programa usa el horario de verano que regía ese día.
+- **Poner el momento.** Fecha entre 1900 y 2100, hora local y lugar. Hay 37,303 ciudades y pueblos, 16,757 de ellos en México, y su nombre se puede escribir en español o en inglés. También acepta coordenadas o un enlace de Google Maps. El programa usa el horario de verano que regía ese día.
 - **Elegir qué se ve.** 8,875 estrellas a simple vista o 41,411 con binoculares, la Luna con su fase y su inclinación, los planetas, la Vía Láctea, 109 cúmulos, nebulosas y galaxias, y las 88 constelaciones. También hay figuras mexicas y mayas.
 - **Diseñar.** 30 diseños listos, 24 combinaciones de color, 10 formas, 14 tipografías o la tuya, marcos y siluetas. Los textos y las figuras se arrastran. Caben dos cielos en un mismo cartel.
 - **Agregar lo suyo.** Una foto, el código QR de una canción, una dedicatoria o la estrella cuya luz de ese día está llegando ahora.
 - **Imprimir.** PDF con los textos convertidos a trazos, 3 mm de sangrado y marcas de corte; SVG; JPG o PNG de hasta 600 ppp; u hojas carta para armarlo en casa. Hay 33 tamaños y puedes poner otro.
 - **Sacar otras piezas del mismo cielo.** Un planisferio para recortar, una carta para salir a observar, una hoja que explica el cielo y un archivo para grabado láser.
 
-El editor está en español y en inglés, donde se llama First Sky. Arranca en el idioma de tu navegador y se cambia en **Guardar**. El cartel puede ir en español, inglés, francés, portugués, italiano o alemán.
+El editor está en español y en inglés, donde se llama First Sky. Arranca en el idioma de tu navegador y se cambia con un botón de arriba. Para compartirlo en un idioma, agrega `?lang=es` o `?lang=en` al enlace. El cartel puede ir en español, inglés, francés, portugués, italiano o alemán.
 
 **[Ver los 30 diseños](docs/es/disenos.jpg)**
 
@@ -90,11 +90,12 @@ Es JavaScript sin dependencias por instalar y sin compilación. Un cartel es una
 | `carta.js` | Planisferio, carta para observar, hoja que explica el cielo y grabado |
 | `salida.js` | Escribe SVG, PDF, PNG, JPG y DXF |
 | `letras.js`, `trazos.js`, `adornos.js`, `pared.js` | Textos a trazos, figuras, siluetas y vista en la pared |
-| `idioma.js`, `textos-en.json` | Palabras del cartel en seis idiomas e interfaz en inglés |
+| `idioma.js`, `textos-en.json` | Palabras del cartel en seis idiomas, nombres de ciudades e interfaz en inglés |
+| `ciudades.js` | Encuentra una ciudad por su nombre en español o en inglés |
 | `editor.js`, `paneles.js`, `estilo.css`, `index.html` | La interfaz |
 | `herramientas/` | Servidor local, convertidor de diseños, preparación de datos y valores de referencia |
 
-`npm test` corre 48 pruebas en menos de un minuto: el cielo contra las referencias, el acomodo de los 30 diseños en seis hojas, los archivos de salida y las traducciones. GitHub las corre con cada cambio.
+`npm test` corre 55 pruebas en cerca de un minuto: el cielo contra las referencias, el acomodo de los 30 diseños en seis hojas, los archivos de salida, el buscador de ciudades y las traducciones. GitHub las corre con cada cambio.
 
 ## Colaborar
 

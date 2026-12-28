@@ -51,7 +51,7 @@ The typefaces cover Western European letters for now. Catalan, Dutch or Swedish 
 
 ### Fix a translation
 
-The editor's texts are in `textos-en.json`, with the Spanish text on the left and the English one on the right. The words on the poster are in `idioma.js`.
+The editor's texts are in `textos-en.json`, with the Spanish text on the left and the English one on the right. The words on the poster are in `idioma.js`, and so are the cities that change names between English and Spanish, in `CIUDADES`.
 
 ## The sky is never made up
 

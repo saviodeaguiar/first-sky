@@ -51,7 +51,7 @@ Por ahora, las tipografías solo tienen las letras de Europa occidental. El cata
 
 ### Corregir una traducción
 
-Los textos del editor están en `textos-en.json`: a la izquierda en español y a la derecha en inglés. Las palabras del cartel están en `idioma.js`.
+Los textos del editor están en `textos-en.json`: a la izquierda en español y a la derecha en inglés. Las palabras del cartel están en `idioma.js`, igual que las ciudades que cambian de nombre entre el inglés y el español, en `CIUDADES`.
 
 ## El cielo no se inventa
 

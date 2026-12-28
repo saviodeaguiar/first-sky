@@ -1,7 +1,7 @@
 <p align="center"><img src="icono.svg" width="84" alt=""></p>
 <h1 align="center">First Sky</h1>
 <p align="center">A free star map poster editor with the real night sky of any date, time and place.</p>
-<p align="center"><a href="https://enso12.github.io/first-sky/"><b>Open the editor</b></a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="README.es.md">Leer en español</a></p>
+<p align="center"><a href="https://enso12.github.io/first-sky/?lang=en"><b>Open the editor</b></a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="README.es.md">Leer en español</a></p>
 
 ![Ten posters made with the editor](docs/en/portada.jpg)
 
@@ -11,7 +11,7 @@ It runs entirely in your browser. There is no account and no server, and your da
 
 ## How to use it
 
-Open **<https://enso12.github.io/first-sky/>** on a phone or a computer. There is nothing to install.
+Open **[enso12.github.io/first-sky](https://enso12.github.io/first-sky/?lang=en)** on a phone or a computer. There is nothing to install.
 
 ### Run it on your computer
 
@@ -31,14 +31,14 @@ If you don't use Git, download the project with **Code > Download ZIP**. Double-
 
 ## What you can do
 
-- **Set the moment.** Any date from 1900 to 2100, local time and place. There are 31,410 cities and towns, 16,757 of them in Mexico. You can also use coordinates or a Google Maps link. The program applies the daylight saving rules that were in force that day.
+- **Set the moment.** Any date from 1900 to 2100, local time and place. There are 37,303 cities and towns, 16,757 of them in Mexico, and you can write their name in English or Spanish. You can also use coordinates or a Google Maps link. The program applies the daylight saving rules that were in force that day.
 - **Choose what shows.** 8,875 naked-eye stars or 41,411 with binoculars, the Moon with its phase and tilt, the planets, the Milky Way, 109 clusters, nebulae and galaxies, and the 88 constellations. There are also Mexica (Aztec) and Maya sky figures.
 - **Design.** 30 ready-made designs, 24 color schemes, 10 shapes, 14 typefaces or your own, frames and skylines. You drag texts and figures into place. One poster can hold two skies.
 - **Make it personal.** A photo, a QR code for a song, a dedication, or the star whose light from that day is arriving now.
 - **Print.** PDF with text converted to outlines, 3 mm bleed and crop marks; SVG; JPG or PNG up to 600 dpi; or letter-size pages to assemble at home. There are 33 sizes, and you can set your own.
 - **Get other pieces from the same sky.** A star wheel to cut out, a chart for observing, a page that explains the sky and a file for laser engraving.
 
-The editor is in English and Spanish, where its name is Primer Cielo. It starts in your browser's language, and you can change it under **Save**. The poster can be in English, Spanish, French, Portuguese, Italian or German.
+The editor is in English and Spanish, where its name is Primer Cielo. It starts in your browser's language, and a button at the top changes it. To share it in one language, add `?lang=en` or `?lang=es` to the link. The poster can be in English, Spanish, French, Portuguese, Italian or German.
 
 **[See all 30 designs](docs/en/disenos.jpg)**
 
@@ -90,11 +90,12 @@ It is plain JavaScript with nothing to install and no build step. The code, comm
 | `carta.js` | Star wheel, observing chart, explanation page and engraving |
 | `salida.js` | Writes SVG, PDF, PNG, JPG and DXF |
 | `letras.js`, `trazos.js`, `adornos.js`, `pared.js` | Text to outlines, shapes, skylines and the wall preview |
-| `idioma.js`, `textos-en.json` | Poster words in six languages and the English interface |
+| `idioma.js`, `textos-en.json` | Poster words in six languages, city names and the English interface |
+| `ciudades.js` | Finds a city by its English or Spanish name |
 | `editor.js`, `paneles.js`, `estilo.css`, `index.html` | The interface |
 | `herramientas/` | Local server, design converter, data preparation and reference values |
 
-`npm test` runs 48 tests in under a minute: the sky against the reference values, the layout of all 30 designs on six sheets, the output files and the translations. GitHub runs them on every change.
+`npm test` runs 55 tests in about a minute: the sky against the reference values, the layout of all 30 designs on six sheets, the output files, the city search and the translations. GitHub runs them on every change.
 
 ## Contributing
 

@@ -129,14 +129,27 @@ header {
   align-items: center;
   gap: 8px;
   padding: 8px 12px 8px 16px;
+  position: relative;
 }
 h1 {
   font:
-    700 23px/1 Rufina,
+    700 min(23px, 5.9vw) / 1 Rufina,
     Georgia,
     serif;
   margin: 0 auto 0 0;
   white-space: nowrap;
+}
+header .b {
+  flex: none;
+}
+@media (max-width: 350px) {
+  header {
+    gap: 4px;
+    padding: 8px 8px 8px 12px;
+  }
+  h1 {
+    font-size: 17px;
+  }
 }
 .b {
   min-height: 44px;
@@ -173,6 +186,21 @@ a.b {
   padding: 0;
   display: grid;
   place-items: center;
+}
+/* el botón de idioma no cabe en la cabecera de un celular, así que ahí va corto y sobre la esquina de la vista previa */
+@media (max-width: 679.98px) {
+  #lengua {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 10px);
+    left: 10px;
+    width: 44px;
+    padding: 0;
+    background: #210d1fcc;
+  }
+  #lengua span + span {
+    display: none;
+  }
 }
 .b.i svg {
   width: 22px;
@@ -219,6 +247,7 @@ a.b {
 #otra {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   padding: 58px 12px 12px;
@@ -908,6 +937,9 @@ output {
   }
   header {
     grid-column: 1/-1;
+  }
+  #lengua span:first-child {
+    display: none;
   }
   #vista {
     grid-column: 1;

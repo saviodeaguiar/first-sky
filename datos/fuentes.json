@@ -46,7 +46,7 @@
   "licencia": "CC BY 4.0",
   "url": "https://www.geonames.org/",
   "descargado": "paquete geonamescache 3.0.2",
-  "registros": 31414,
+  "registros": 37307,
   "nota": "GeoNames e INEGI difieren entre 0.1 y 3.6 km en las 6 ciudades cotejadas, menos de 0.04 grados en el cielo"
  },
  "estrellas-tenues.csv": {

@@ -10,7 +10,8 @@ const Cielo = require('../cielo.js'),
   Salida = require('../salida.js'),
   Disenos = require('../disenos.js'),
   Carta = require('../carta.js'),
-  Idioma = require('../idioma.js');
+  Idioma = require('../idioma.js'),
+  Ciudades = require('../ciudades.js');
 
 const D = {
   estrellas: Cielo.leerEstrellas(String(lee('datos/estrellas.csv'))),
@@ -40,4 +41,20 @@ function componer(d, imagenes = {}, qr = null) {
   return Cartel.componer(d, { ...D, qr }, cielos, imagenes);
 }
 
-module.exports = { raiz, lee, json, letras, momento, componer, D, Cielo, Letras, Cartel, Salida, Disenos, Carta, Idioma };
+module.exports = {
+  raiz,
+  lee,
+  json,
+  letras,
+  momento,
+  componer,
+  D,
+  Cielo,
+  Letras,
+  Cartel,
+  Salida,
+  Disenos,
+  Carta,
+  Idioma,
+  Ciudades
+};

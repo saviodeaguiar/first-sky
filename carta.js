@@ -647,7 +647,7 @@
       ],
       it = [];
     const a = Q.lineas(e, cielo.q),
-      ti = letra('Rufina', `${t.titulo} ${cielo.q.lugar.nombre}`, 9.4),
+      ti = letra('Rufina', `${t.titulo} ${I.ciudad(cielo.q.lugar, d.idioma)}`, 9.4),
       z = Math.min(1, (W - 28) / ti.w);
     it.push({ d: ti.d, f: NEGRO, o: [14, 17.5], e: z });
     const su = letra('t:Familjen Grotesk', `${a.fecha.replace(/\.$/, '')}. ${a.coords}`, 3.7);
