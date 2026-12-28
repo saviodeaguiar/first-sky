@@ -105,6 +105,92 @@
         cuantas: 'En un cielo oscuro se podían ver unas {0} estrellas a simple vista.'
       }
     },
+    pt: {
+      rueda: 'Planisfério celeste',
+      cara: ['face norte', 'face sul'],
+      funda: 'Capa',
+      norte: 'NORTE',
+      sur: 'SUL',
+      este: 'LESTE',
+      oeste: 'OESTE',
+      recorta: 'Recorte',
+      dobla: 'Dobre para trás e cole',
+      ventana: 'Recorte esta janela',
+      hora: 'O arco indica a hora do relógio',
+      verano: 'No horário de verão, subtraia uma hora do relógio.',
+      como: 'Como montar',
+      usar: 'Como usar',
+      arma1: [
+        'Imprima em tamanho real, de preferência em papel grosso.',
+        'Recorte o disco e a capa. Abra a janela com um estilete.',
+        'Dobre as abas, cole-as num cartão do mesmo tamanho e encaixe o disco.'
+      ],
+      arma2: [
+        'Imprima as quatro folhas em tamanho real.',
+        'Recorte os discos e cole um no verso do outro, alinhando as marcas do topo.',
+        'Recorte as capas e as janelas. Una as capas pelas abas e encaixe o disco.'
+      ],
+      uso1: [
+        'Gire o disco até alinhar a data com a hora.',
+        'A janela mostra o céu daquele momento.',
+        'Olhe em qualquer direção e mantenha esse lado para baixo.'
+      ],
+      uso2: [
+        'Gire o disco até alinhar a data com a hora.',
+        'Use a face norte ao olhar para o norte e a sul ao olhar para o sul.',
+        'A base da janela é o horizonte e o topo fica acima da sua cabeça.'
+      ],
+      para: 'Feito para',
+      planetas: 'A Lua e os planetas não aparecem porque se movem entre as estrelas.',
+      titulo: 'O céu de',
+      tips: [
+        'Deixe os olhos se adaptarem ao escuro por 15 minutos.',
+        'Segure a folha acima da cabeça, com o norte apontado para o norte.',
+        'O centro fica acima da cabeça e a borda é o horizonte.',
+        'Os círculos marcam 30° e 60° de altura. Com o braço estendido, o punho cobre cerca de 10°.'
+      ],
+      esanoche: 'Naquela noite',
+      altura: 'de altura',
+      ninguno: 'Nenhum planeta visível a olho nu acima do horizonte.',
+      bajo: 'abaixo do horizonte',
+      sol: 'O Sol nasce às {0} e se põe às {1}.',
+      dia: 'Ainda há luz do dia nessa hora.',
+      ex: {
+        que: 'O que havia no céu',
+        rumbos: ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'],
+        leer: 'Como ler o mapa',
+        leer1: 'Imagine o céu inteiro visto deitado, com a cabeça para o norte. Por isso o leste fica à esquerda.',
+        leer2: 'O centro fica acima da cabeça e a borda é o horizonte. Quanto maior o ponto, mais brilhante é a estrela.',
+        semana: 'A Lua naquela semana',
+        hsol: 'O Sol',
+        sol1: 'Nasceu às {0} e se pôs às {1}. O dia durou {2} horas e {3} minutos.',
+        dia: 'Era dia. As estrelas estavam lá, mas a luz do Sol as escondia.',
+        crepusculo: 'Ainda era crepúsculo nessa hora.',
+        noche: 'Já estava totalmente escuro.',
+        hluna: 'A Lua',
+        luna1: '{0}, com {1}% do disco iluminado.',
+        luna2: 'Estava a {0}° de altura na direção {1}, a {2} km de distância.',
+        luna3: 'Estava abaixo do horizonte, a {0} km de distância.',
+        luna4: 'A próxima fase de {0} foi em {1}.',
+        hplan: 'Os planetas',
+        plan1: '{0}, em {1}, a {2}° de altura na direção {3}.',
+        plan2: 'Abaixo do horizonte: {0}.',
+        plan3: 'Nenhum planeta visível a olho nu estava acima do horizonte.',
+        hbri: 'A estrela mais brilhante',
+        bri: '{0}, a {1} anos-luz. A luz que chegou naquele dia saiu de lá em {2}.',
+        bri2: '{0}, a {1} anos-luz. A luz que chegou naquele dia saiu de lá há mais de dois mil anos.',
+        halta: 'A mais alta',
+        alta: '{0}, a {1}° do ponto mais alto do céu.',
+        hsigno: 'Seu signo',
+        sig1: 'É {0}. Naquele dia, o Sol também estava na constelação de {1}.',
+        sig2: 'É {0}, mas naquele dia o Sol estava na constelação de {1}. Os signos foram definidos há cerca de dois mil anos. Desde então, o eixo da Terra mudou de orientação.',
+        hluz: 'A luz daquele dia',
+        luz1: '{0} fica a {1} anos-luz. A luz que saiu de lá naquele dia chegou aqui em {2}.',
+        luz2: '{0} fica a {1} anos-luz. A luz que saiu de lá naquele dia chegará aqui em {2}.',
+        hcuantas: 'Quantas estrelas',
+        cuantas: 'Sob um céu escuro, cerca de {0} estrelas eram visíveis a olho nu.'
+      }
+    },
     en: {
       rueda: 'Star wheel',
       cara: ['north side', 'south side'],
@@ -728,7 +814,7 @@
         return k ? (d.idioma === 'es' ? k.es : k.la) : id;
       },
       nombre = i => C.nombreEstrella(E, i, D.nombres, d.idioma),
-      une = a => I.lista(a, tx(d.idioma) === TX.es ? 'es' : 'en');
+      une = a => I.lista(a, d.idioma);
     const R = [],
       a = Q.lineas(d, q),
       sol = cielo.dia && cielo.dia.sol;
