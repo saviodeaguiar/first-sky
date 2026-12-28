@@ -370,7 +370,8 @@
     const pesa = e => arma(d, D, cielos, fotos, mem, { e, previo: una.previo }).apuro;
     let mejor = [una.apuro, 1],
       ant = 1;
-    for (let e = 0.94; e > 0.38; e *= 0.94) {
+    const minimo = d.acomodo === 'lateral' ? 0.3 : 0.38;
+    for (let e = 0.94; e > minimo; e *= 0.94) {
       const p = pesa(e);
       if (p < mejor[0] - 1e-6) mejor = [p, e];
       if (p <= 0) {

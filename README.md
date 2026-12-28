@@ -65,7 +65,6 @@ Good to know:
 - The IAU defines the constellations and their boundaries, but it recognizes no official lines. These are the ones in its charts, made with Sky & Telescope.
 - The Mexica and Maya figures are scholarly interpretations and are still debated.
 - Before 1970, clock changes in some places are poorly documented.
-- In the Data sheet design, a square social post that has a photo, an image, a song and long texts all at once ends up with the signature on top of the Moon and the QR code. [Help fix it](https://github.com/enso12/first-sky/issues/1).
 
 ## Where the data comes from
 

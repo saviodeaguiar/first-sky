@@ -65,7 +65,6 @@ Conviene saber:
 - La IAU define las constelaciones y sus fronteras, pero no reconoce líneas oficiales. Aquí van las de sus cartas, hechas con Sky & Telescope.
 - Las figuras mexicas y mayas son interpretaciones académicas y siguen en discusión.
 - Antes de 1970, los cambios de horario de algunos lugares están mal documentados.
-- En el diseño Ficha, una publicación cuadrada con foto, imagen, canción y textos largos a la vez deja la firma encima de la Luna y del código QR. [Ayuda a corregirlo](https://github.com/enso12/first-sky/issues/1).
 
 ## De dónde salen los datos
 

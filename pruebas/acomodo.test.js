@@ -27,6 +27,7 @@ const HOJAS = [
   { hoja: 'carta' },
   { hoja: '60x90', horizontal: true },
   { hoja: 'celular' },
+  { hoja: 'cuadro' },
   { hoja: 'libre', medida: [300, 900] }
 ];
 
@@ -38,8 +39,10 @@ function problemas(d, c) {
   bloques.forEach((b, i) => {
     const [x, y, w, h] = b.caja;
     if (x < -margen || y < -margen || x + w > c.W + margen || y + h > c.H + margen) P.push(b.id + ' se sale de la hoja');
-    for (const otro of bloques.slice(i + 1))
-      if (encima(b.caja, otro.caja).every(q => q > margen)) P.push(`${b.id} encima de ${otro.id}`);
+    for (const otro of bloques.slice(i + 1)) {
+      const firma = d.acomodo === 'lateral' && [b.id, otro.id].includes('firma');
+      if (encima(b.caja, otro.caja).every(q => q > (firma ? 0 : margen))) P.push(`${b.id} encima de ${otro.id}`);
+    }
     if (d.forma === 'pliego' || d.acomodo === 'cartelera') return; // ahí el texto va sobre el cielo a propósito
     for (const { geo } of c.mapas) {
       let dentro = 0;
